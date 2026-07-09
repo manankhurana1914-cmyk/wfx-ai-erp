@@ -8,3 +8,4 @@ openai
 chromadb
 python-multipart
 Pillow
+sentence-transformers
