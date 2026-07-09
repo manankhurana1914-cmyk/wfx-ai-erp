@@ -4,6 +4,7 @@ import html
 import logging
 from urllib.parse import urlparse, unquote
 from dotenv import load_dotenv
+from app.utils.retry import execute_with_retry
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -127,7 +128,6 @@ def get_vanna():
     from openai import OpenAI
     from vanna.openai import OpenAI_Chat
     from vanna.chromadb import ChromaDB_VectorStore
-    from app.utils.retry import execute_with_retry
 
     api_key      = os.getenv("OPENROUTER_API_KEY", "")
     model        = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
