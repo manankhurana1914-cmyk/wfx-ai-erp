@@ -9,7 +9,13 @@ app = FastAPI(title="WFX AI ERP")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://wfx-ai-erp.onrender.com", "*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://wfx-ai-erp.vercel.app",
+        "https://wfx-ai-erp-git-main.vercel.app",
+        "https://wfx-ai-erp.onrender.com",
+    ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

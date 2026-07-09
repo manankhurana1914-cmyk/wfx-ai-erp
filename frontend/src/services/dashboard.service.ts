@@ -147,7 +147,7 @@ function buildDashboard(
 
 export const dashboardService = {
   getData: async (): Promise<DashboardResponse> => {
-    const res = await api.get('/dashboard')
+    const res = await api.get('/dashboard/')
     return res.data
   },
 

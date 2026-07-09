@@ -12,7 +12,7 @@ const emptyPage = (params: InvoiceListParams = {}): PaginatedResponse<SalesInvoi
 export const invoicesService = {
   list: async (params: InvoiceListParams = {}): Promise<PaginatedResponse<SalesInvoice>> => {
     try {
-      const res = await api.get('/invoices', { params: buildParams(params) })
+      const res = await api.get('/invoices/', { params: buildParams(params) })
       return normalisePage<SalesInvoice>(res.data)
     } catch {
       return emptyPage(params)

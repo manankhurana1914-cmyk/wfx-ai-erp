@@ -1,8 +1,11 @@
 import axios from 'axios'
 import type { PaginatedResponse } from '../types'
 
+const DEFAULT_API_URL = 'https://wfx-ai-erp-production.up.railway.app'
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_URL).replace(/\/+$/, '')
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://wfx-ai-erp-backend.onrender.com',
+  baseURL: API_BASE_URL,
   // Do not set a global Content-Type so multipart/form-data requests
   // can set their boundary automatically. Individual requests may set
   // headers when needed.

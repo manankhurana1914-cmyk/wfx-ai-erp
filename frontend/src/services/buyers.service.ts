@@ -12,7 +12,7 @@ const emptyPage = (params: BuyerListParams = {}): PaginatedResponse<Buyer> => ({
 export const buyersService = {
   list: async (params: BuyerListParams = {}): Promise<PaginatedResponse<Buyer>> => {
     try {
-      const res = await api.get('/buyers', { params: buildParams(params) })
+      const res = await api.get('/buyers/', { params: buildParams(params) })
       return normalisePage<Buyer>(res.data)
     } catch {
       return emptyPage(params)
