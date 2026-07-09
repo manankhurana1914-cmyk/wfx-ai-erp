@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+supabase
+vanna[chromadb,postgres,openai]==0.7.9
+psycopg2-binary
+openai
+chromadb
+python-multipart
