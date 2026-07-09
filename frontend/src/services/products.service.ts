@@ -1,4 +1,4 @@
-import { api, normalisePage, buildParams } from './api'
+import { api, normalisePage, buildParams, asArray } from './api'
 import type { FinishedGoodsProduct, FinishedGoodsProductListParams, PaginatedResponse, AiInsight, ImageSearchResult } from '../types'
 
 export const productsService = {
@@ -9,12 +9,12 @@ export const productsService = {
 
   search: async (q: string): Promise<FinishedGoodsProduct[]> => {
     const res = await api.get('/products/search', { params: { q } })
-    return res.data.items ?? []
+    return asArray<FinishedGoodsProduct>(res.data)
   },
 
   getInsights: async (): Promise<AiInsight[]> => {
     try {
-      return (await api.get('/products/insights')).data
+      return asArray<AiInsight>((await api.get('/products/insights')).data)
     } catch {
       return []
     }
@@ -26,6 +26,6 @@ export const productsService = {
     const res = await api.post('/products/image-search', form, {
       timeout: 120000,
     })
-    return res.data.results ?? []
+    return asArray<ImageSearchResult>(res.data)
   },
 }

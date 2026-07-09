@@ -101,9 +101,9 @@ export default function ProductSearch() {
   const isSearchMode = mode === 'search' && search.length > 0
   const isLoading = isSearchMode ? searchQuery.isLoading : browseQuery.isLoading
 
-  const products = isSearchMode
-    ? (searchQuery.data ?? [])
-    : (browseQuery.data?.data ?? [])
+  const searchProducts = Array.isArray(searchQuery.data) ? searchQuery.data : []
+  const browseProducts = Array.isArray(browseQuery.data?.data) ? browseQuery.data.data : []
+  const products = isSearchMode ? searchProducts : browseProducts
 
   const total = isSearchMode ? products.length : (browseQuery.data?.total ?? 0)
   const totalPages = isSearchMode ? 1 : (browseQuery.data?.total_pages ?? 1)
@@ -215,7 +215,7 @@ export default function ProductSearch() {
           )}
         </div>
 
-        <AIInsightCard title="AI Signals · Products" insights={insights ?? []} />
+        <AIInsightCard title="AI Signals · Products" insights={Array.isArray(insights) ? insights : []} />
       </div>
     </div>
   )

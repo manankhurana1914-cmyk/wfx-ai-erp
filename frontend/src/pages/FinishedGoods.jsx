@@ -24,7 +24,7 @@ export default function FinishedGoods() {
   const { data, isLoading } = useFinishedGoods({ search, page, page_size: PAGE_SIZE })
   const { data: insights } = useFinishedGoodsInsights()
 
-  const goods = data?.data ?? []
+  const goods = Array.isArray(data?.data) ? data.data : []
   const total = data?.total ?? 0
   const totalPages = data?.total_pages ?? 1
 

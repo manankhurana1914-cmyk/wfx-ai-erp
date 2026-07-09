@@ -33,7 +33,8 @@ export default function ImageSearch() {
   const [activeStep, setActiveStep] = useState(-1)
   const [hasSearched, setHasSearched] = useState(false)
 
-  const { mutate, data: results, isPending: searching, isError, error, reset } = useImageSearch()
+  const { mutate, data: rawResults, isPending: searching, isError, error, reset } = useImageSearch()
+  const results = Array.isArray(rawResults) ? rawResults : []
 
   const handleFile = useCallback(async (file) => {
     if (!file?.type.startsWith('image/')) return
@@ -70,7 +71,7 @@ export default function ImageSearch() {
     reset()
   }
 
-  const isDone = !!results && !searching
+  const isDone = results.length > 0 && !searching
 
   return (
     <div className="space-y-6 stagger">

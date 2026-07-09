@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api, asArray } from './api'
 import type { AiInsight } from '../types'
 
 export interface RevenuePoint {
@@ -47,7 +47,7 @@ async function fetchAll(path: string, pageSize = 100): Promise<Record<string, un
   const all: Record<string, unknown>[] = []
   while (true) {
     const res = await api.get(path, { params: { page, page_size: pageSize } })
-    const items: Record<string, unknown>[] = res.data?.items ?? res.data?.data ?? []
+    const items = asArray<Record<string, unknown>>(res.data)
     all.push(...items)
     const total: number = num(res.data?.total)
     if (all.length >= total || items.length === 0) break
@@ -154,7 +154,7 @@ export const dashboardService = {
   getInsights: async (): Promise<AiInsight[]> => {
     try {
       const res = await api.get('/dashboard/insights')
-      return res.data
+      return asArray<AiInsight>(res.data)
     } catch (e) {
       console.error("[dashboard] failed to fetch insights:", e)
       return []

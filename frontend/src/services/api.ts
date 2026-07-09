@@ -38,15 +38,41 @@ api.interceptors.response.use(
   }
 )
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function asArray<T>(value: unknown): T[] {
+  if (Array.isArray(value)) return value as T[]
+  if (!isRecord(value)) return []
+
+  for (const key of ['items', 'data', 'results', 'rows']) {
+    const nested = value[key]
+    if (Array.isArray(nested)) return nested as T[]
+    if (isRecord(nested)) {
+      const nestedItems = asArray<T>(nested)
+      if (nestedItems.length > 0) return nestedItems
+    }
+  }
+
+  return []
+}
+
+function asNumber(value: unknown, fallback: number): number {
+  const n = Number(value)
+  return Number.isFinite(n) ? n : fallback
+}
+
 // ── Normalise paginated response ──────────────────────────────────────────────
-// Backend may return { items, total, page, page_size } or { data, total, page, page_size }
+// Backend may return { items, total, page, page_size }, { data, total, page_size },
+// a nested object such as { data: { items } }, or a plain array.
 export function normalisePage<T>(raw: unknown): PaginatedResponse<T> {
-  const r = raw as Record<string, unknown>
-  const items = (r.items ?? r.data ?? r.results ?? []) as T[]
-  const total = (r.total ?? r.count ?? items.length) as number
-  const page = (r.page ?? 1) as number
-  const page_size = (r.page_size ?? r.limit ?? items.length) as number
-  const total_pages = (r.total_pages ?? Math.ceil(total / (page_size || 1))) as number
+  const r = isRecord(raw) ? raw : {}
+  const items = asArray<T>(raw)
+  const total = asNumber(r.total ?? r.count, items.length)
+  const page = asNumber(r.page, 1)
+  const page_size = asNumber(r.page_size ?? r.limit, items.length || 10)
+  const total_pages = asNumber(r.total_pages, Math.max(1, Math.ceil(total / (page_size || 1))))
   return { data: items, total, page, page_size, total_pages }
 }
 

@@ -36,7 +36,7 @@ export default function Invoices() {
   const { data, isLoading } = useInvoices({ search, page, page_size: PAGE_SIZE })
   const { data: insights } = useInvoiceInsights()
 
-  const invoices = data?.data ?? []
+  const invoices = Array.isArray(data?.data) ? data.data : []
   const total = data?.total ?? 0
   const totalPages = data?.total_pages ?? 1
 

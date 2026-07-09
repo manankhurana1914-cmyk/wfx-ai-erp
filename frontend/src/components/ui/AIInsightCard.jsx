@@ -23,6 +23,7 @@ function ConfidenceBar({ value }) {
 
 export function AIInsightCard({ title = 'AI Insights', insights = [], className }) {
   const [expanded, setExpanded] = useState(true)
+  const safeInsights = Array.isArray(insights) ? insights : []
 
   return (
     <div className={cn('rounded-[10px] border overflow-hidden', 'bg-gradient-to-br from-[#0f172a] to-[#1e1b4b]', 'border-[#312e81]/40', className)}>
@@ -37,7 +38,7 @@ export function AIInsightCard({ title = 'AI Insights', insights = [], className 
           </div>
           <span className="text-xs font-semibold text-white tracking-wide">{title}</span>
           <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#4f46e5]/30 text-[#a5b4fc] font-medium">
-            {insights.length} signal{insights.length !== 1 ? 's' : ''}
+            {safeInsights.length} signal{safeInsights.length !== 1 ? 's' : ''}
           </span>
         </div>
         <div className="text-[#6366f1] group-hover:text-[#a5b4fc] transition-colors">
@@ -48,8 +49,8 @@ export function AIInsightCard({ title = 'AI Insights', insights = [], className 
       {/* Body */}
       {expanded && (
         <div className="px-4 pb-4 space-y-2.5">
-          {insights.map((insight, i) => {
-            const cfg = INTENT_CONFIG[insight.intent ?? 'insight']
+          {safeInsights.map((insight, i) => {
+            const cfg = INTENT_CONFIG[insight.intent ?? 'insight'] ?? INTENT_CONFIG.insight
             const Icon = cfg.icon
             return (
               <div key={i} className="rounded-[8px] bg-white/5 border border-white/8 p-3 space-y-2">

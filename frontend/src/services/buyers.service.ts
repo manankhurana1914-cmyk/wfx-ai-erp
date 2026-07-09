@@ -1,4 +1,4 @@
-import { api, normalisePage, buildParams } from './api'
+import { api, normalisePage, buildParams, asArray } from './api'
 import type { Buyer, BuyerListParams, PaginatedResponse, AiInsight } from '../types'
 
 const emptyPage = (params: BuyerListParams = {}): PaginatedResponse<Buyer> => ({
@@ -23,7 +23,7 @@ export const buyersService = {
   },
   getInsights: async (): Promise<AiInsight[]> => {
     try {
-      return (await api.get('/buyers/insights')).data
+      return asArray<AiInsight>((await api.get('/buyers/insights')).data)
     } catch {
       return []
     }

@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api, asArray } from './api'
 import type { QueryRequest, QueryResult } from '../types'
 
 // Vanna returns { question, sql, results, explanation, confidence, exec_time_ms }
@@ -6,7 +6,7 @@ import type { QueryRequest, QueryResult } from '../types'
 // We map it to the QueryResult shape: { columns, rows, chart }
 
 function mapVannaResponse(data: Record<string, unknown>, question: string): QueryResult {
-  const results = (data.results as Record<string, unknown>[]) ?? []
+  const results = asArray<Record<string, unknown>>(data.results ?? data)
 
   // Derive columns from first row keys
   const columns: string[] = results.length > 0 ? Object.keys(results[0]) : []

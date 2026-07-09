@@ -1,4 +1,4 @@
-import { api, normalisePage, buildParams } from './api'
+import { api, normalisePage, buildParams, asArray } from './api'
 import type { SalesInvoice, InvoiceListParams, PaginatedResponse, AiInsight } from '../types'
 
 const emptyPage = (params: InvoiceListParams = {}): PaginatedResponse<SalesInvoice> => ({
@@ -23,7 +23,7 @@ export const invoicesService = {
   },
   getInsights: async (): Promise<AiInsight[]> => {
     try {
-      return (await api.get('/invoices/insights')).data
+      return asArray<AiInsight>((await api.get('/invoices/insights')).data)
     } catch {
       return []
     }

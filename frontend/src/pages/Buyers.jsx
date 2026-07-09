@@ -25,7 +25,7 @@ export default function Buyers() {
   const { data, isLoading } = useBuyers({ search, page, page_size: PAGE_SIZE })
   const { data: insights } = useBuyerInsights()
 
-  const buyers = data?.data ?? []
+  const buyers = Array.isArray(data?.data) ? data.data : []
   const total = data?.total ?? 0
   const totalPages = data?.total_pages ?? 1
 

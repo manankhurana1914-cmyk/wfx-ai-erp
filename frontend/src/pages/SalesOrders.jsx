@@ -35,7 +35,7 @@ export default function SalesOrders() {
   const { data, isLoading } = useOrders({ search, page, page_size: PAGE_SIZE })
   const { data: insights } = useOrderInsights()
 
-  const orders = data?.data ?? []
+  const orders = Array.isArray(data?.data) ? data.data : []
   const total = data?.total ?? 0
   const totalPages = data?.total_pages ?? 1
 

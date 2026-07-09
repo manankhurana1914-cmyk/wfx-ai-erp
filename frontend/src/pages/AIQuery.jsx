@@ -99,7 +99,8 @@ function CopyButton({ text }) {
 
 function ResultChart({ chart }) {
   if (!chart) return null
-  const common = { data: chart.data }
+  const chartData = Array.isArray(chart.data) ? chart.data : []
+  const common = { data: chartData }
   return (
     <div className="h-48">
       <ResponsiveContainer width="100%" height="100%">
@@ -118,7 +119,7 @@ function ResultChart({ chart }) {
             <YAxis tickFormatter={fmt} tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
             <Tooltip formatter={(v) => [fmt(v), 'Value']} contentStyle={{ borderRadius: 8, border: '1px solid #e5e7eb', fontSize: 12 }} />
             <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-              {chart.data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
+              {chartData.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
             </Bar>
           </BarChart>
         )}

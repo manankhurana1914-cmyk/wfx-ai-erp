@@ -24,7 +24,7 @@ export default function Suppliers() {
   const { data, isLoading } = useSuppliers({ search, page, page_size: PAGE_SIZE })
   const { data: insights } = useSupplierInsights()
 
-  const suppliers = data?.data ?? []
+  const suppliers = Array.isArray(data?.data) ? data.data : []
   const total = data?.total ?? 0
   const totalPages = data?.total_pages ?? 1
 
