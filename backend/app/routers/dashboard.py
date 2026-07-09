@@ -2,6 +2,7 @@ import logging
 from collections import defaultdict
 from fastapi import APIRouter, HTTPException
 from app.database import supabase
+from app.utils.retry import execute_with_retry
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -18,7 +19,7 @@ def _num(value) -> float:
 
 def _count(table: str) -> int:
     try:
-        res = supabase.table(table).select("*", count="exact", head=True).execute()
+        res = execute_with_retry(lambda: supabase.table(table).select("*", count="exact", head=True).execute())
         return res.count or 0
     except Exception as e:
         logger.error("Count failed for %s: %s", table, e)
@@ -30,7 +31,7 @@ def _fetch_all(table: str, columns: str = "*") -> list[dict]:
     rows, offset, page_size = [], 0, 1000
     while True:
         try:
-            res = supabase.table(table).select(columns).range(offset, offset + page_size - 1).execute()
+            res = execute_with_retry(lambda: supabase.table(table).select(columns).range(offset, offset + page_size - 1).execute())
         except Exception as e:
             logger.error("Fetch failed for %s at offset %d: %s", table, offset, e)
             break

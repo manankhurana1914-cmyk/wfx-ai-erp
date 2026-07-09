@@ -1,4 +1,5 @@
 from app.database import supabase
+from app.utils.retry import execute_with_retry
 
 
 def _num(value) -> float:
@@ -50,7 +51,7 @@ def fetch_paginated(table: str, search_column: str, page: int, page_size: int, s
     if search:
         query = query.ilike(search_column, f"%{search}%")
 
-    response = query.range(offset, offset + page_size - 1).execute()
+    response = execute_with_retry(lambda: query.range(offset, offset + page_size - 1).execute())
 
     normalise = NORMALISERS.get(table, lambda row: row)
 

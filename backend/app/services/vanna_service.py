@@ -127,6 +127,7 @@ def get_vanna():
     from openai import OpenAI
     from vanna.openai import OpenAI_Chat
     from vanna.chromadb import ChromaDB_VectorStore
+    from app.utils.retry import execute_with_retry
 
     api_key      = os.getenv("OPENROUTER_API_KEY", "")
     model        = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
@@ -150,14 +151,18 @@ def get_vanna():
 
     # connect_to_postgres in 0.7.9 takes individual params, not a url=
     parsed = urlparse(database_url)
+    
+    # Strip any query parameters (e.g. ?pgbouncer=true) from the database name
+    dbname = parsed.path.lstrip("/").split("?")[0] if parsed.path else "postgres"
+    
     vn.connect_to_postgres(
         host=parsed.hostname,
-        dbname=parsed.path.lstrip("/"),
+        dbname=dbname,
         user=unquote(parsed.username) if parsed.username else None,
         password=unquote(parsed.password) if parsed.password else None,
-        port=parsed.port or 5432,
+        port=parsed.port or 6543,
     )
-    logger.info("[vanna] connected to Postgres — model: %s via OpenRouter", model)
+    logger.info("[vanna] connected to Postgres Pooler — model: %s via OpenRouter", model)
 
     vn.train(ddl=SCHEMA_DDL)
     for question, sql in TRAINING_QA:
@@ -223,7 +228,7 @@ def ask(question: str) -> dict:
     logger.info("[vanna] final SQL: %s", sql)
 
     try:
-        df = vn.run_sql(sql)
+        df = execute_with_retry(lambda: vn.run_sql(sql))
         results = df.to_dict(orient="records") if df is not None else []
     except Exception as e:
         logger.error("[vanna] SQL execution error: %s", e)
