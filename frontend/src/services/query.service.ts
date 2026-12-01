@@ -53,7 +53,7 @@ export const queryService = {
   run: async (body: QueryRequest): Promise<QueryResult> => {
     console.log('[query] POST /query/ →', body)
 
-    const res = await api.post('/query/', body)
+    const res = await api.post('/query/', body, { timeout: 180000 })
     console.log('[query] response:', res.status, res.data)
 
     const data = res.data as Record<string, unknown>
